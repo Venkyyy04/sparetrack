@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpareTrack — Digital Delivery Note</title>
+<meta name="theme-color" content="#0b2a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --navy:#0b2a4a; --navy2:#123b63; --teal:#0e8f8a; --teal-l:#e3f4f3;
+  --amber:#c77d0a; --amber-l:#fdf1dc; --green:#1f8a4c; --green-l:#e2f3e8;
+  --red:#b3261e; --red-l:#fbe7e6; --ink:#16212e; --muted:#5d6b7a; --line:#dde3ea;
+  --bg:#f3f6f9; --card:#fff; --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit}
+header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.hrow{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
+.logo{width:34px;height:34px;flex:none}
+.brand{font-weight:700;font-size:17px;letter-spacing:.2px}
+.brand small{display:block;font-weight:400;font-size:11.5px;opacity:.75;letter-spacing:.3px}
+.net{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dot{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.25)}
+.net.off .dot{background:#ffb020;box-shadow:0 0 0 3px rgba(255,176,32,.25)}
+.pill-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px}
+nav.roles{background:var(--navy2);overflow-x:auto}
+nav.roles .in{display:flex;gap:4px;max-width:1100px;margin:0 auto;padding:6px 10px}
+nav.roles button{flex:1;min-width:92px;background:transparent;border:0;color:#cfe0f0;padding:8px 6px;border-radius:10px;cursor:pointer;font-size:13px;white-space:nowrap}
+nav.roles button b{display:block;font-size:11px;font-weight:500;opacity:.7}
+nav.roles button.on{background:#fff;color:var(--navy);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 90px}
+.banner{display:none;background:var(--amber-l);color:#7a4b00;border:1px solid #f1d29b;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13.5px}
+.banner.show{display:flex;gap:10px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 4px}
+h3{font-size:15px;margin:0 0 10px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .full{grid-column:1/-1}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:transparent}
+textarea{min-height:64px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer;background:var(--teal);color:#fff}
+.btn.block{width:100%;font-size:16px;padding:14px}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.navy{background:var(--navy)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.list{display:flex;flex-direction:column;gap:10px}
+.dn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.dn:hover{border-color:var(--teal)}
+.dn .main{flex:1;min-width:0}
+.dn .t{font-weight:700;white-space:nowrap}
+.dn .d{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-DISPATCHED{background:var(--amber-l);color:#8a5300}
+.s-ON_BOAT{background:#e5eefb;color:#1b4f9c}
+.s-DELIVERED{background:var(--teal-l);color:#0a6b67}
+.s-RECORDED{background:var(--green-l);color:var(--green)}
+.pending{background:var(--amber-l);color:#8a5300;font-size:11px;padding:2px 7px;border-radius:6px;margin-left:6px;font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:12px;background:#fff}
+/* stepper */
+.steps{display:flex;gap:0;margin:6px 0 2px}
+.step{flex:1;text-align:center;position:relative;font-size:11.5px;color:var(--muted)}
+.step:before{content:"";position:absolute;top:11px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.step:first-child:before{display:none}
+.step .c{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--line);margin:0 auto 4px;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.step.done{color:var(--ink)}
+.step.done .c{background:var(--teal);border-color:var(--teal);color:#fff}
+.step.done:before{background:var(--teal)}
+.step.cur .c{border-color:var(--teal);color:var(--teal)}
+.mini .step{font-size:0}
+.mini .step .c{width:12px;height:12px;border-width:2px;margin:0 auto;font-size:0}
+.mini .step:before{top:5px;height:2px}
+.mini{width:110px;flex:none}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .n{font-size:26px;font-weight:700;line-height:1.1}
+.kpi .l{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#f7fafc}
+.tablewrap{overflow-x:auto}
+/* signature */
+.sig{border:2px dashed #b9c4cf;border-radius:12px;background:#fcfdfe;position:relative;touch-action:none}
+.sig canvas{display:block;width:100%;height:170px;border-radius:10px}
+.sig .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa7b4;pointer-events:none;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+/* timeline */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding-bottom:14px;position:relative}
+.tl li:before{content:"";position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child:before{display:none}
+.tl .ic{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.tl .meta{font-size:12.5px;color:var(--muted)}
+.tl img.s{height:54px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:6px}
+.tl img.p{height:70px;border-radius:8px;margin:6px 0 0 6px}
+.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#6b7785;word-break:break-all}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 14px;margin:10px 0 4px}
+.kv div{font-size:13px}
+.kv b{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.verify{border-radius:10px;padding:9px 12px;font-size:13px;margin-top:8px;display:none}
+.verify.ok{display:block;background:var(--green-l);color:var(--green)}
+.verify.bad{display:block;background:var(--red-l);color:var(--red)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+@media(min-width:760px){.modal{align-items:center}.sheet{border-radius:18px}}
+.x{background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:var(--muted)}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+.mode{font-size:11px;background:rgba(255,255,255,.15);padding:2px 7px;border-radius:6px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--ink);font-weight:500}
+.check input{width:auto;margin-top:3px}
+@media(max-width:700px){
+  .grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpis .kpi:first-child{grid-column:1/-1}
+  .kv{grid-template-columns:1fr 1fr}
+  .hide-m{display:none}
+  .brand small{display:none}
+  .net #netTxt{display:none}
+  .mini{width:70px}
+  nav.roles button{min-width:78px;font-size:12px;padding:7px 4px}
+  td b{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0e8f8a"/><path d="M12 38h40l-6 10H18z" fill="#fff"/><rect x="22" y="22" width="12" height="12" rx="2" fill="#fff"/><rect x="36" y="26" width="9" height="8" rx="2" fill="#bfe9e6"/><path d="M10 52c4 0 4-2 8-2s4 2 8 2 4-2 8-2 4 2 8 2 4-2 8-2 4 2 6 2" stroke="#bfe9e6" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    <div class="brand">SpareTrack<small>Digital delivery note · spares to ship</small></div>
+    <div class="net" id="net"><span class="dot"></span><span id="netTxt">Online</span>
+      <button class="pill-btn" id="simBtn" title="Simulate losing signal at sea">Simulate no signal</button>
+    </div>
+  </div>
+</header>
+<nav class="roles"><div class="in" id="roles">
+  <button data-role="warehouse">① Warehouse<b>Dispatch</b></button>
+  <button data-role="boat">② Boat master<b>Load &amp; sign</b></button>
+  <button data-role="ship">③ Ship crew<b>Receive &amp; sign</b></button>
+  <button data-role="office">④ Office<b>Live dashboard</b></button>
+</div></nav>
+
+<main>
+  <div class="banner" id="banner"><span>📶</span><div><b>No signal.</b> Entries are saved on this device and will sync automatically when signal returns. <span id="qcount"></span></div></div>
+  <section id="view"></section>
+  <div class="foot">Data mode: <span id="modeTxt">…</span> · <a href="#" id="resetLink">Reset demo data</a></div>
+</main>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="firebase-config.js" onerror="void 0"></script>
+<script type="module">
+/* =========================================================
+   SpareTrack — digital delivery note prototype
+   Data layer: Firebase Firestore (if firebase-config.js is
+   filled in) or Local demo mode (localStorage + cross-tab sync).
+   ========================================================= */
+const STAGES = [
+  {key:'DISPATCHED', label:'Dispatched',        role:'warehouse', who:'Warehouse'},
+  {key:'ON_BOAT',    label:'On boat',           role:'boat',      who:'Boat master'},
+  {key:'DELIVERED',  label:'Delivered to ship', role:'ship',      who:'Ship personnel'},
+  {key:'RECORDED',   label:'Recorded',          role:'office',    who:'Office'}
+];
+const IDX = Object.fromEntries(STAGES.map((s,i)=>[s.key,i]));
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ts => ts ? new Date(ts).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
+const ago = ts => { const m=Math.round((Date.now()-ts)/60000); return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'; };
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ---------- tamper-evident hash chain (blockchain concept) ---------- */
+async function sha256(str){
+  if(!crypto.subtle){ // fallback for non-secure contexts
+    let h=0x811c9dc5; for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0} return 'fnv-'+h.toString(16);
+  }
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+const eventPayload = e => JSON.stringify({stage:e.stage,by:e.by,role:e.role,ts:e.ts,note:e.note||'',qty:e.qty??null,geo:e.geo||null,sig:e.sig?e.sig.length:0,prev:e.prevHash});
+async function sealEvent(note, ev){
+  const prev = note.events?.length ? note.events[note.events.length-1].hash : 'GENESIS:'+note.id;
+  ev.prevHash = prev;
+  ev.hash = await sha256(eventPayload(ev));
+  return ev;
+}
+async function verifyChain(note){
+  let prev='GENESIS:'+note.id;
+  for(const [i,e] of (note.events||[]).entries()){
+    if(e.prevHash!==prev) return {ok:false,at:i};
+    if(await sha256(eventPayload(e))!==e.hash) return {ok:false,at:i};
+    prev=e.hash;
+  }
+  return {ok:true};
+}
+
+/* ---------- connectivity (real + simulated) ---------- */
+let simOffline = sessionStorage.getItem('simOffline')==='1';
+const isOnline = () => navigator.onLine && !simOffline;
+
+/* ---------- Data store: Local demo mode ---------- */
+function LocalStore(){
+  const KEY='sparetrack_db_v1', OUT='sparetrack_outbox';
+  const bc = 'BroadcastChannel' in window ? new BroadcastChannel('sparetrack') : null;
+  let subs=[];
+  const readDb = () => { try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return{}} };
+  const writeDb = db => { try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Storage full — clear demo data')} };
+  const outbox = () => { try{return JSON.parse(sessionStorage.getItem(OUT)||'[]')}catch{return[]} };
+  const setOutbox = q => sessionStorage.setItem(OUT,JSON.stringify(q));
+  // merged view = shared db + this device's unsynced edits
+  function view(){
+    const db=readDb();
+    for(const op of outbox()){ db[op.note.id] = {...op.note, _pending:true}; }
+    return Object.values(db).sort((a,b)=>b.createdAt-a.createdAt);
+  }
+  const emit = () => subs.forEach(f=>f(view()));
+  bc && (bc.onmessage = emit);
+  window.addEventListener('storage', e=>{ if(e.key===KEY) emit(); });
+  return {
+    mode:'Local demo (this browser — open several tabs to role-play)',
+    subscribe(f){subs.push(f); f(view());},
+    get(id){ return view().find(n=>n.id===id); },
+    async save(note){
+      const clean = {...note}; delete clean._pending;
+      if(isOnline()){
+        const db=readDb(); db[clean.id]={...clean, syncedAt:Date.now()}; writeDb(db); bc&&bc.postMessage('x');
+      } else {
+        const q=outbox().filter(o=>o.note.id!==clean.id); q.push({note:clean,at:Date.now()}); setOutbox(q);
+      }
+      emit();
+    },
+    pending(){ return outbox().length; },
+    async flush(){
+      const q=outbox(); if(!q.length||!isOnline()) return 0;
+      const db=readDb();
+      for(const op of q){ op.note.events.forEach(e=>{ if(e.offline && !e.syncedAt) e.syncedAt=Date.now(); }); db[op.note.id]={...op.note, syncedAt:Date.now()}; }
+      writeDb(db); setOutbox([]); bc&&bc.postMessage('x'); emit(); return q.length;
+    },
+    reset(){ localStorage.removeItem(KEY); sessionStorage.removeItem(OUT); bc&&bc.postMessage('x'); emit(); }
+  };
+}
+
+/* ---------- Data store: Firebase Firestore (free Spark tier) ---------- */
+async function FirebaseStore(cfg){
+  const V='10.12.2';
+  const {initializeApp} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const app = initializeApp(cfg);
+  // persistentLocalCache = offline storage in IndexedDB; writes queue offline and auto-sync on reconnect
+  const db = fs.initializeFirestore(app, {localCache: fs.persistentLocalCache({tabManager: fs.persistentMultipleTabManager()})});
+  const col = fs.collection(db,'deliveryNotes');
+  let cache=[], subs=[], pendingCount=0;
+  fs.onSnapshot(fs.query(col), {includeMetadataChanges:true}, snap=>{
+    cache = snap.docs.map(d=>({...d.data(), _pending:d.metadata.hasPendingWrites})).sort((a,b)=>b.createdAt-a.createdAt);
+    pendingCount = cache.filter(n=>n._pending).length;
+    subs.forEach(f=>f(cache));
+  });
+  return {
+    mode:'Firebase Firestore (live, shared across devices)',
+    subscribe(f){subs.push(f); f(cache);},
+    get(id){ return cache.find(n=>n.id===id); },
+    async save(note){ const c={...note}; delete c._pending; fs.setDoc(fs.doc(col,c.id), c); /* not awaited: resolves only once server acks */ },
+    pending(){ return pendingCount; },
+    async flush(){ if(isOnline()) await fs.enableNetwork(db); else await fs.disableNetwork(db); return 0; },
+    async reset(){ for(const n of cache) await fs.deleteDoc(fs.doc(col,n.id)); },
+    _net:(on)=> on?fs.enableNetwork(db):fs.disableNetwork(db)
+  };
+}
+
+let store;
+const cfg = window.FIREBASE_CONFIG;
+try{ store = (cfg && cfg.apiKey && !String(cfg.apiKey).includes('YOUR')) ? await FirebaseStore(cfg) : LocalStore(); }
+catch(e){ console.warn('Firebase failed, using local',e); store = LocalStore(); }
+$('#modeTxt').textContent = store.mode;
+
+/* ---------- state + routing ---------- */
+let notes=[];
+let role = new URLSearchParams(location.search).get('role') || localStorage.getItem('sparetrack_role') || 'warehouse';
+
+$('#roles').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; role=b.dataset.role; localStorage.setItem('sparetrack_role',role); closeModal(); render(); window.scrollTo(0,0);});
+$('#resetLink').onclick = e=>{e.preventDefault(); if(confirmReset()) { store.reset(); toast('Demo data cleared'); }};
+let resetArmed=0;
+function confirmReset(){ // in-page two-tap confirm (browser confirm() is blocked in some embeds)
+  if(window.__noConfirm || Date.now()-resetArmed<4000){resetArmed=0;return true;}
+  resetArmed=Date.now(); toast('Tap “Reset demo data” again to clear all notes'); return false; }
+
+function updateNet(){
+  const on=isOnline();
+  $('#net').classList.toggle('off',!on);
+  $('#netTxt').textContent = on?'Online':'No signal';
+  $('#simBtn').textContent = simOffline?'Restore signal':'Simulate no signal';
+  $('#banner').classList.toggle('show',!on);
+  const p=store.pending(); $('#qcount').textContent = p? `${p} note(s) waiting to sync.`:'';
+  store._net && store._net(on);
+}
+$('#simBtn').onclick = async ()=>{
+  simOffline=!simOffline; sessionStorage.setItem('simOffline',simOffline?'1':'0');
+  updateNet();
+  if(isOnline()){ const n=await store.flush(); if(n) toast(`Signal back — ${n} note(s) synced to office`); }
+  render();
+};
+window.addEventListener('online', async()=>{updateNet(); const n=await store.flush(); if(n) toast(`Signal back — ${n} note(s) synced`); render();});
+window.addEventListener('offline', ()=>{updateNet(); render();});
+
+/* ---------- shared bits ---------- */
+const chip = s => `<span class="chip s-${s}">${STAGES[IDX[s]].label}</span>`;
+function stepper(n, mini=false){
+  const cur=IDX[n.status];
+  return `<div class="steps ${mini?'mini':''}">${STAGES.map((s,i)=>`<div class="step ${i<=cur?'done':''} ${i===cur+1?'cur':''}"><div class="c">${i<=cur?'✓':i+1}</div>${mini?'':s.label}</div>`).join('')}</div>`;
+}
+function dnRow(n){
+  return `<div class="dn" data-open="${esc(n.id)}">
+    <div class="main"><div class="t">${esc(n.id)} ${n._pending?'<span class="pending">⏳ not synced</span>':''}</div>
+    <div class="d">${esc(n.desc)} · ${esc(n.qty)} pcs · ${esc(n.vessel||'')}</div></div>
+    ${stepper(n,true)} ${chip(n.status)}</div>`;
+}
+function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openNote(el.dataset.open)); }
+function nextId(){
+  const d=new Date(), y=d.getFullYear().toString().slice(2);
+  const nums = notes.map(n=>parseInt(String(n.id).split('-').pop())).filter(Number.isFinite);
+  return `DN-${y}${String(d.getMonth()+1).padStart(2,'0')}-${String((Math.max(0,...nums)+1)).padStart(4,'0')}`;
+}
+function getGeo(){
+  return new Promise(res=>{
+    if(!navigator.geolocation) return res(null);
+    const t=setTimeout(()=>res(null),2500);
+    navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res({lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5)})},()=>{clearTimeout(t);res(null)},{timeout:2500,maximumAge:60000});
+  });
+}
+
+/* ---------- views ---------- */
+function render(){
+  document.querySelectorAll('#roles button').forEach(b=>b.classList.toggle('on',b.dataset.role===role));
+  updateNet();
+  const v=$('#view');
+  if(role==='warehouse') v.innerHTML=warehouseView();
+  if(role==='boat') v.innerHTML=queueView('DISPATCHED','Boat master — notes waiting to load','Tap a delivery note when the spares are on your boat. You will confirm the count and sign.');
+  if(role==='ship') v.innerHTML=queueView('ON_BOAT','Ship personnel — incoming spares','Tap a note when the boat is alongside. Check the items, then sign to accept.');
+  if(role==='office') v.innerHTML=officeView();
+  bindOpen(v);
+  if(role==='warehouse') bindWarehouse();
+  if(role==='office') bindOffice();
+}
+
+function warehouseView(){
+  const mine=notes.slice(0,8);
+  return `<div class="card"><h2>New delivery note</h2><p class="sub">Fill this in when spares leave the warehouse. The note appears instantly for the boat master and the office.</p>
+  <form id="dnForm" class="grid" autocomplete="off">
+    <div><label>Delivery note no.</label><input name="id" value="${nextId()}" required></div>
+    <div><label>Date / time</label><input name="dt" type="datetime-local" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}" required></div>
+    <div class="full"><label>Spares / store description</label><textarea name="desc" required placeholder="e.g. Main engine fuel injector nozzles ×6, O-ring kit"></textarea></div>
+    <div><label>AWB (air waybill) no.</label><input name="awb" required placeholder="e.g. 176-12345675"></div>
+    <div><label>Vessel name</label><input name="vessel" required placeholder="e.g. MV Gulf Pearl"></div>
+    <div><label>Quantity (pcs / packages)</label><input name="qty" type="number" min="1" required></div>
+    <div><label>Weight (kg)</label><input name="weight" type="number" step="0.1" min="0" required></div>
+    <div><label>Delivery point</label><input name="point" placeholder="e.g. Anchorage B, Khor Fakkan"></div>
+    <div><label>Customs document status</label><select name="customs"><option>Cleared</option><option>Pending</option><option>Not required</option><option>On hold</option></select></div>
+    <div><label>Dispatched by</label><input name="by" required placeholder="Warehouse staff name"></div>
+    <div class="full"><button class="btn block" type="submit">✓ Dispatch &amp; create digital note</button></div>
+  </form></div>
+  <div class="card"><h3>Recent notes</h3><div class="list">${mine.length?mine.map(dnRow).join(''):'<div class="empty">No delivery notes yet.</div>'}</div></div>`;
+}
+function bindWarehouse(){
+  $('#dnForm').onsubmit = async e=>{
+    e.preventDefault();
+    const f=Object.fromEntries(new FormData(e.target));
+    if(notes.some(n=>n.id===f.id)) return toast('That delivery note number already exists');
+    const note={id:f.id.trim(),desc:f.desc.trim(),awb:f.awb.trim(),vessel:f.vessel.trim(),qty:+f.qty,weight:+f.weight,point:f.point.trim(),customs:f.customs,
+      createdAt:new Date(f.dt).getTime()||Date.now(),status:'DISPATCHED',events:[]};
+    const ev={stage:'DISPATCHED',role:'Warehouse',by:f.by.trim(),ts:Date.now(),qty:+f.qty,geo:await getGeo(),offline:!isOnline()};
+    note.events.push(await sealEvent(note,ev)); note.updatedAt=ev.ts;
+    await store.save(note);
+    toast(isOnline()?`${note.id} dispatched — boat master & office can see it now`:`${note.id} saved on device — will sync`);
+    render();
+  };
+}
+
+function queueView(status,title,sub){
+  const q=notes.filter(n=>n.status===status);
+  const done=notes.filter(n=>IDX[n.status]>IDX[status]).slice(0,5);
+  return `<div class="card"><h2>${title}</h2><p class="sub">${sub}</p>
+    <div class="list">${q.length?q.map(dnRow).join(''):'<div class="empty">Nothing waiting for you right now.</div>'}</div></div>
+    ${done.length?`<div class="card"><h3>Recently completed</h3><div class="list">${done.map(dnRow).join('')}</div></div>`:''}`;
+}
+
+function officeView(){
+  const c=k=>notes.filter(n=>n.status===k).length;
+  const inTransit=c('DISPATCHED')+c('ON_BOAT');
+  const pend=notes.filter(n=>n._pending).length;
+  return `<div class="row" style="margin-bottom:10px"><div><h2>Office — live delivery board</h2><p class="sub" style="margin:0">Updates the moment any handoff is signed. No waiting for paper.</p></div><div class="spacer"></div>
+    <button class="btn ghost sm" id="csvBtn">⬇ Export CSV</button></div>
+  <div class="kpis">
+    <div class="kpi"><div class="n">${notes.length}</div><div class="l">Total notes</div></div>
+    <div class="kpi"><div class="n" style="color:#8a5300">${c('DISPATCHED')}</div><div class="l">Dispatched (awaiting boat)</div></div>
+    <div class="kpi"><div class="n" style="color:#1b4f9c">${c('ON_BOAT')}</div><div class="l">In transit on boat</div></div>
+    <div class="kpi"><div class="n" style="color:#0a6b67">${c('DELIVERED')}</div><div class="l">Delivered — to record</div></div>
+    <div class="kpi"><div class="n" style="color:var(--green)">${c('RECORDED')}</div><div class="l">Recorded &amp; closed</div></div>
+  </div>
+  <div class="card" style="padding:8px 8px 4px">
+   <div class="row" style="padding:6px 8px 8px"><input id="q" placeholder="Search DN, AWB, vessel…" style="max-width:280px">
+    <select id="fs" style="max-width:200px"><option value="">All statuses</option>${STAGES.map(s=>`<option value="${s.key}">${s.label}</option>`).join('')}</select>
+    <div class="spacer"></div><span class="sub" style="margin:0">${inTransit} in transit${pend?` · ${pend} unsynced on this device`:''}</span></div>
+   <div class="tablewrap"><table><thead><tr><th>DN no.</th><th>Description</th><th class="hide-m">AWB</th><th class="hide-m">Vessel</th><th>Qty</th><th>Progress</th><th>Status</th><th class="hide-m">Last update</th></tr></thead>
+   <tbody id="tb"></tbody></table></div>
+   ${notes.length?'':'<div class="empty" style="margin:8px">No delivery notes yet — create one in the Warehouse tab.</div>'}
+  </div>`;
+}
+function bindOffice(){
+  const draw=()=>{
+    const q=($('#q').value||'').toLowerCase(), s=$('#fs').value;
+    $('#tb').innerHTML = notes.filter(n=>(!s||n.status===s)&&(!q||[n.id,n.awb,n.vessel,n.desc].join(' ').toLowerCase().includes(q))).map(n=>{
+      const last=n.events[n.events.length-1];
+      return `<tr class="click" data-open="${esc(n.id)}"><td style="white-space:nowrap"><b>${esc(n.id)}</b>${n._pending?'<span class="pending">⏳</span>':''}</td><td>${esc(n.desc).slice(0,48)}</td><td class="hide-m">${esc(n.awb)}</td><td class="hide-m">${esc(n.vessel)}</td><td>${esc(n.qty)}</td><td>${stepper(n,true)}</td><td>${chip(n.status)}</td><td class="hide-m">${last?`${esc(last.by)}<br><span class="sub">${ago(last.ts)}</span>`:''}</td></tr>`;}).join('');
+    bindOpen($('#tb'));
+  };
+  $('#q').oninput=draw; $('#fs').onchange=draw; draw();
+  $('#csvBtn').onclick=()=>{
+    const head=['DN no','Description','AWB','Vessel','Qty','Weight kg','Customs','Status','Dispatched','On boat','Delivered','Recorded','Boat master','Ship receiver'];
+    const at=(n,k)=>n.events.find(e=>e.stage===k);
+    const rows=notes.map(n=>[n.id,n.desc,n.awb,n.vessel,n.qty,n.weight,n.customs,STAGES[IDX[n.status]].label,
+      ...['DISPATCHED','ON_BOAT','DELIVERED','RECORDED'].map(k=>at(n,k)?new Date(at(n,k).ts).toISOString():''), at(n,'ON_BOAT')?.by||'', at(n,'DELIVERED')?.by||'']);
+    const csv=[head,...rows].map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    if(window.self!==window.top){ navigator.clipboard?.writeText(csv).then(()=>toast('CSV copied — paste into Google Sheets'),()=>toast('Export works in the hosted app')); return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='delivery-notes.csv'; a.click();
+  };
+}
+
+/* ---------- note detail + handoff ---------- */
+let openId=null;
+function openNote(id){ openId=id; $('#modal').classList.add('show'); drawNote(); }
+function closeModal(){ openId=null; $('#modal').classList.remove('show'); }
+$('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+let sigDirty=false;
+function refreshModal(){ if(openId && !sigDirty) drawNote(); }
+
+function drawNote(){
+  const n=store.get(openId); if(!n) return closeModal();
+  const cur=IDX[n.status], next=STAGES[cur+1];
+  const canAct = next && next.role===role;
+  const evHtml = n.events.map((e,i)=>`<li><div class="ic">${IDX[e.stage]+1}</div><div>
+      <b>${STAGES[IDX[e.stage]].label}</b> · ${esc(e.by)} <span class="meta">(${esc(e.role)}${e.rank?', '+esc(e.rank):''})</span>
+      <div class="meta">${fmt(e.ts)}${e.offline?` · captured offline${e.syncedAt?`, synced ${fmt(e.syncedAt)}`:' — not yet synced'}`:''}${e.geo?` · 📍 ${e.geo.lat}, ${e.geo.lng}`:''}</div>
+      ${e.qty!=null && e.qty!==n.qty?`<div class="meta" style="color:var(--red)">⚠ Count ${e.qty} vs ${n.qty} on note</div>`:''}
+      ${e.note?`<div class="meta">“${esc(e.note)}”</div>`:''}
+      <div class="row">${e.sig?`<img class="s" src="${e.sig}" alt="signature">`:''}${e.photo?`<img class="p" src="${e.photo}" alt="photo">`:''}</div>
+      <div class="hash">#${e.hash.slice(0,24)}… ← ${e.prevHash.slice(0,14)}…</div></div></li>`).join('');
+  $('#sheet').innerHTML = `
+   <div class="row"><h2 style="margin:0">${esc(n.id)}</h2>${chip(n.status)}${n._pending?'<span class="pending">⏳ waiting for signal</span>':''}<div class="spacer"></div><button class="x" id="closeX" aria-label="Close">×</button></div>
+   ${stepper(n)}
+   <div class="kv">
+     <div><b>Description</b>${esc(n.desc)}</div><div><b>AWB</b>${esc(n.awb)}</div><div><b>Vessel</b>${esc(n.vessel)}</div><div><b>Delivery point</b>${esc(n.point||'—')}</div>
+     <div><b>Quantity</b>${esc(n.qty)} pcs</div><div><b>Weight</b>${esc(n.weight)} kg</div><div><b>Customs docs</b>${esc(n.customs)}</div><div><b>Created</b>${fmt(n.createdAt)}</div>
+   </div>
+   ${canAct?actionForm(next,n):next?`<div class="empty" style="margin:12px 0">Next step: <b>${next.who}</b> — ${next.label.toLowerCase()}. Switch to the ${next.who} tab to act on it.</div>`:'<div class="verify ok" style="display:block;margin:12px 0">✓ Delivery complete and recorded.</div>'}
+   <h3 style="margin-top:16px">Handoff trail</h3><ul class="tl">${evHtml}</ul>
+   <div class="row"><button class="btn ghost sm" id="verBtn">🔒 Verify record integrity</button><span class="sub" style="margin:0">Each handoff is chained to the previous one with SHA-256.</span></div>
+   <div class="verify" id="verOut"></div>`;
+  $('#closeX').onclick=closeModal;
+  $('#verBtn').onclick=async()=>{const r=await verifyChain(store.get(openId)); const o=$('#verOut'); o.className='verify '+(r.ok?'ok':'bad'); o.textContent=r.ok?`✓ Intact — all ${n.events.length} handoffs match their hashes. Nothing has been edited.`:`✗ Tampering detected at handoff #${r.at+1}.`;};
+  if(canAct) bindAction(next,n);
+}
+
+function actionForm(next,n){
+  if(next.key==='RECORDED') return `<div class="card" style="background:#f7fbfb;margin-top:12px"><h3>Office — close &amp; record</h3>
+     <div class="grid"><div><label>Recorded by</label><input id="aBy" placeholder="Office staff name"></div>
+     <div><label>ERP / system reference (optional)</label><input id="aRef" placeholder="e.g. PO-88213"></div></div>
+     <div style="margin-top:12px"><button class="btn block navy" id="aGo">✓ Record delivery in system</button></div></div>`;
+  const ship = next.key==='DELIVERED';
+  return `<div class="card" style="background:#f7fbfb;margin-top:12px"><h3>${ship?'Ship personnel — receive spares':'Boat master — confirm loading'}</h3>
+   <div class="grid">
+     <div><label>${ship?'Received by (name)':'Boat master name'}</label><input id="aBy" placeholder="Full name"></div>
+     <div><label>${ship?'Rank / position':'Boat name / reg.'}</label><input id="aRank" placeholder="${ship?'e.g. Chief Engineer':'e.g. Launch Al Sadaf 3'}"></div>
+     <div><label>Packages counted</label><input id="aQty" type="number" min="0" value="${n.qty}"></div>
+     <div><label>Photo (optional)</label><input id="aPhoto" type="file" accept="image/*" capture="environment"></div>
+     <div class="full"><label>Remarks</label><input id="aNote" placeholder="${ship?'e.g. All items received in good condition':'e.g. Loaded at Jetty 4, 3 cartons + 1 crate'}"></div>
+     <div class="full"><label>Signature — sign with your finger</label><div class="sig"><canvas id="sigC"></canvas><div class="ph" id="sigPh">Sign here</div></div>
+       <div class="row" style="margin-top:6px"><button class="btn ghost sm" id="sigClr" type="button">Clear</button><span class="sub" style="margin:0">Replaces the paper signature.</span></div></div>
+     ${ship?`<label class="check full"><input type="checkbox" id="aOk"> I confirm the spares listed above were received on board.</label>`:''}
+   </div>
+   <div style="margin-top:12px"><button class="btn block" id="aGo">✓ ${ship?'Accept delivery on ship':'Confirm spares loaded on boat'}</button></div></div>`;
+}
+
+function bindAction(next,n){
+  let photo=null, sigC=$('#sigC'), drawn=false;
+  sigDirty=false;
+  if(sigC){
+    const ctx=sigC.getContext('2d'); const ratio=window.devicePixelRatio||1;
+    const fit=()=>{const r=sigC.getBoundingClientRect(); sigC.width=r.width*ratio; sigC.height=r.height*ratio; ctx.setTransform(ratio,0,0,ratio,0,0); ctx.lineWidth=2.4; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#0b2a4a';};
+    fit();
+    let down=false,last=null;
+    const pt=e=>{const r=sigC.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top};};
+    sigC.onpointerdown=e=>{down=true;last=pt(e);sigC.setPointerCapture(e.pointerId);$('#sigPh').style.display='none';};
+    sigC.onpointermove=e=>{if(!down)return;const p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;drawn=true;sigDirty=true;};
+    sigC.onpointerup=sigC.onpointercancel=()=>{down=false;};
+    $('#sigClr').onclick=()=>{ctx.clearRect(0,0,sigC.width,sigC.height);drawn=false;$('#sigPh').style.display='flex';};
+  }
+  const ph=$('#aPhoto');
+  if(ph) ph.onchange=()=>{const f=ph.files[0]; if(!f)return; const img=new Image(); img.onload=()=>{const s=Math.min(1,640/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=img.width*s; c.height=img.height*s; c.getContext('2d').drawImage(img,0,0,c.width,c.height); photo=c.toDataURL('image/jpeg',.6); sigDirty=true; toast('Photo attached');}; img.src=URL.createObjectURL(f);};
+  $('#aGo').onclick=async()=>{
+    const by=$('#aBy').value.trim(); if(!by) return toast('Please enter your name');
+    if(sigC && !drawn) return toast('Please sign in the box');
+    if($('#aOk') && !$('#aOk').checked) return toast('Please tick the confirmation box');
+    const fresh=structuredClone(store.get(n.id));
+    if(IDX[fresh.status]+1!==IDX[next.key]) return toast('This note was already updated by someone else');
+    const ev={stage:next.key,role:next.who,by,ts:Date.now(),offline:!isOnline(),geo:await getGeo()};
+    if(sigC){ ev.sig=trimSig(sigC); ev.rank=$('#aRank').value.trim(); ev.qty=+$('#aQty').value; ev.note=$('#aNote').value.trim(); if(photo) ev.photo=photo; }
+    else { ev.note=$('#aRef').value.trim()?('Ref '+$('#aRef').value.trim()):''; }
+    fresh.events.push(await sealEvent(fresh,ev)); fresh.status=next.key; fresh.updatedAt=ev.ts;
+    sigDirty=false;
+    await store.save(fresh);
+    toast(isOnline()?`${n.id}: ${next.label} ✓ — office updated live`:`${n.id}: saved offline — will sync when signal returns`);
+    drawNote();
+  };
+}
+function trimSig(c){ // downscale signature to keep records small
+  const o=document.createElement('canvas'); const w=360, h=Math.round(c.height/c.width*w); o.width=w; o.height=h;
+  const x=o.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(c,0,0,w,h); return o.toDataURL('image/png');
+}
+
+/* deep link: ?dn=DN-xxxx opens that note (e.g. from a QR code on the box) */
+store.subscribe(list=>{ notes=list; render(); refreshModal(); });
+const dl=new URLSearchParams(location.search).get('dn'); if(dl) setTimeout(()=>openNote(dl),300);
+
+/* PWA: offline app shell */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+window.__store=store;
+</script>
+</body>
+</html>

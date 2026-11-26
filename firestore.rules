@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // PROTOTYPE rules: anyone with the link can read and add handoffs,
+    // but nobody can delete a delivery note or rewrite past handoffs.
+    match /deliveryNotes/{dn} {
+      allow read: if true;
+      allow create: if request.resource.data.events.size() == 1;
+      allow update: if request.resource.data.events.size() == resource.data.events.size() + 1;
+      allow delete: if false;
+    }
+  }
+}
